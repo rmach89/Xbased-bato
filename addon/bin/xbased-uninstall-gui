@@ -1,0 +1,13 @@
+#!/bin/bash
+# The F1 menu's uninstaller: opens a terminal so you can confirm.
+U=/userdata/system/add-ons/xbased/bin/xbased-uninstall
+for term in xterm foot alacritty; do
+    if command -v "$term" >/dev/null; then
+        case "$term" in
+            xterm) exec xterm -fa Monospace -fs 14 -bg black -fg white -T "Uninstall xbased" -e bash "$U" ;;
+            *) exec "$term" -e bash "$U" ;;
+        esac
+    fi
+done
+# no terminal found: uninstall without questions, keep settings and saves
+exec bash "$U" -y

@@ -1,0 +1,2 @@
+[batocera_launch.emulators]
+xbased = batocera_launch_xbased:Xbased

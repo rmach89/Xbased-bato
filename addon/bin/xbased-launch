@@ -1,0 +1,39 @@
+#!/bin/bash
+# xbased launcher for Batocera (used by the F1 menu and by EmulationStation).
+#   xbased-launch                     -> the xbased dashboard
+#   xbased-launch <game> [key=value]  -> start a game straight away
+ADDON=/userdata/system/add-ons/xbased
+APPIMAGE_FILE="$ADDON/xbased.AppImage"
+ROMS=/userdata/roms/xbox
+
+# Settings, saves and states live in /userdata/system/configs/xbased
+export XDG_DATA_HOME=/userdata/system/configs
+DATA="$XDG_DATA_HOME/xbased"
+INI="$DATA/xbased.ini"
+mkdir -p "$DATA" "$ROMS"
+
+# Make sure xbased's own library always scans /userdata/roms/xbox
+if ! grep -qxF "gamedir=$ROMS" "$INI" 2>/dev/null; then
+    [ -s "$INI" ] || echo "# xbased options, one a line (the command line's come after and win)" > "$INI"
+    echo "gamedir=$ROMS" >> "$INI"
+fi
+
+# AppImages need FUSE; without it, run by extracting to /tmp instead
+if [ ! -e /dev/fuse ] || ! { command -v fusermount >/dev/null || command -v fusermount3 >/dev/null; }; then
+    export APPIMAGE_EXTRACT_AND_RUN=1
+fi
+
+export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
+cd "$DATA" || exit 1
+
+"$APPIMAGE_FILE" "$@"
+rc=$?
+
+# xbased can hand a game over to a new process (loading a state, a title
+# relaunching itself). Stay alive until every xbased process has gone so
+# EmulationStation doesn't come back while a game is still running.
+sleep 1
+while pgrep -x xbased >/dev/null 2>&1; do
+    sleep 1
+done
+exit $rc
