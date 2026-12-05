@@ -71,4 +71,8 @@ It asks first. Your games aren't touched. Settings and saves are kept unless you
 
 On the Batocera machine, the add-on lives in `/userdata/system/add-ons/xbased` and the service in `/userdata/system/services/xbased`.
 
+## License
+
+The scripts and files in this repository are under the [MIT License](LICENSE).
+
 xbased itself is GPL-3.0, by crazyriddler, and isn't included here: the installer downloads it from its GitHub releases.
