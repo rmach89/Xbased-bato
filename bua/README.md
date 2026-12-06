@@ -1,47 +1,36 @@
-# Adding xbased to Batocera Unofficial Add-ons (BUA)
+# xbased in Batocera Unofficial Add-ons (BUA)
 
-xbased is set up as a BUA add-on. Its files stay in this repository, the way RGSX's do, so updates here reach BUA users without another BUA change. Once the entry below is in BUA's app list, xbased shows in the BUA menu under **Game Utilities**. From there it installs, uninstalls and shows as installed, and BUA Doctor can check and repair it.
+BUA has its own version of xbased, kept in BUA's repository in an `xbased/` folder. The pull request adding it is open from the `add-xbased` branch of [rmach89/batocera-unofficial-addons](https://github.com/rmach89/batocera-unofficial-addons/tree/add-xbased). Once it's merged, install xbased from the BUA menu under **Game Utilities > xbased**.
 
-## The entry
+BUA only accepts add-ons whose files and links are in its own repository, so the BUA version is a separate copy of this add-on, following BUA's conventions. The emulator itself is the same, and so is where your settings and saves live.
 
-[`apps_x86.json`](apps_x86-entry.json) is xbased's entry for BUA's `app/apps_x86.json`, and passes BUA's own check (`.github/scripts/check_apps_json.py`). xbased is x86_64 only, so it isn't added to the arm64 list.
+## How the two versions differ
 
-```json
-{
-  "name": "xbased",
-  "description": "xbased Original Xbox emulator - selectable alongside xemu in EmulationStation, plays CHD too.",
-  "categories": [
-    "Game Utilities"
-  ],
-  "install": "curl -L https://github.com/rmach89/Xbased-bato/raw/main/xbased/xbased.sh | bash",
-  "uninstall": "curl -Ls https://github.com/rmach89/Xbased-bato/raw/main/xbased/xbased_uninstall.sh | bash",
-  "logo": "https://raw.githubusercontent.com/crazyriddler/xbased/main/native/app/win/icon256.png"
-}
+| | This repository (standalone) | BUA version |
+|---|---|---|
+| Install | `install.sh` over SSH | BUA menu, Game Utilities > xbased |
+| Files and links | This repository | BUA's repository (`xbased/`) |
+| How xbased starts | `bin/xbased` in the add-on folder, also linked as the `xbased` command | `launcher` in the root of `add-ons/xbased`, next to the AppImage |
+| Kept working at boot | The `xbased` Batocera service, with symlinks | BUA's way: F1 entries restored through `custom.sh` (run by BUA's `custom_service_handler`), emulator files written into Python's per-user folder |
+| xbased updates | Newest release checked at every boot, or `xbased-update` | BUA's Updater, and xbased's own built-in updater |
+| After a Batocera update moves to a new Python | The service relinks the emulator by itself | BUA Doctor finds it and reinstalls xbased |
+
+Both versions give you:
+- xbased next to xemu under Original Xbox, with xbased's own options
+- CHD for xbased only
+- the F1 entries, including the uninstaller with the red trashcan badge
+- settings and saves in `/userdata/system/configs/xbased`
+
+## Use one or the other
+
+Both versions install to `/userdata/system/add-ons/xbased`, so install only one. To switch from this standalone version to the BUA version, uninstall this one first. Your settings and saves are kept:
+
+```bash
+curl -L https://raw.githubusercontent.com/rmach89/Xbased-bato/main/uninstall.sh | bash
 ```
 
-## Sending it to BUA
+Otherwise this version's service keeps putting its own links back at every boot.
 
-1. Fork https://github.com/batocera-unofficial-addons/batocera-unofficial-addons
-2. In your fork, edit `app/apps_x86.json` and paste the entry into the `"apps"` list, after the `Riverhorse` entry. Add a comma after Riverhorse's closing `}`.
-3. Optionally, add a line at the top of the `"changelog"` text in the same file:
-   `- Added xbased - Original Xbox emulator, selectable alongside xemu for Xbox games (Batocera 42 to 44)`
-4. Open a pull request. BUA asks for evidence that an add-on works, so include a photo or video of xbased in the F1 menu and of a game started from EmulationStation with xbased chosen.
+## The BUA entry
 
-## How it fits BUA's conventions
-
-| BUA convention | xbased |
-|---|---|
-| `<name>/<name>.sh` and `<name>/<name>_uninstall.sh` | `xbased/xbased.sh` and `xbased/xbased_uninstall.sh`. BUA Doctor finds the installer through this path when it needs to reinstall |
-| Add-on folder `/userdata/system/add-ons/<name>` | `/userdata/system/add-ons/xbased`, so BUA sees it as installed |
-| Scripts run without anyone at the keyboard | Neither script asks anything unless given `--ask` (the F1 uninstaller does) |
-| `bin/` linked into `/usr/bin` by BUA's `symlink_manager` | `bin/` holds only the `xbased` and `xbased-update` commands, which the xbased service links the same way |
-| Emulators for Batocera 44 in Python's per-user folder, registered through `batocera_launch.emulators` | `launch/`, linked into `~/.local/lib/python3.*/site-packages` |
-| Generators for Batocera 42/43 in `add-ons/<name>/generator`, found through BUA's `usercustomize.py` | `generator/xbased`. The installer adds BUA's hook if it's missing |
-| Shared `es_systems_<system>.cfg` with only the parts an add-on changes | `es_systems_xbox.cfg`: xbased is added to the emulators, and other add-ons' entries are kept on install and uninstall |
-| `es_features_<name>.cfg` for the emulator's ES options | `es_features_xbased.cfg` |
-| Uninstall keeps settings and saves | Kept in `/userdata/system/configs/xbased` unless `--purge` |
-| Restart EmulationStation after install and uninstall | Done, unless `XBASED_NO_ES_RESTART=1` |
-| BUA Doctor checks | Passes: F1 entries, service, emulator registration (44 and 43), ES files, old-Python leftovers |
-| `bua_history.json` | Also updated when xbased is installed or removed over SSH, so BUA's list stays right |
-
-The xbased service (`/userdata/system/services/xbased`) puts the F1 entries, the commands and the emulator registration back with symlinks at every boot, including after a Batocera update moves to a new Python. It doesn't need BUA's `custom_service_handler` or `custom.sh`, which Batocera 43+ no longer runs by itself.
+[`apps_x86-entry.json`](apps_x86-entry.json) is xbased's entry in BUA's `app/apps_x86.json`, as it is in the pull request. It passes BUA's `check_apps_json.py`, and BUA's version tracker maps it to `crazyriddler/xbased`.
