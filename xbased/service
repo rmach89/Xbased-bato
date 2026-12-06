@@ -5,8 +5,6 @@
 # batocera-save-overlay), in the places Batocera Unofficial Add-ons (BUA)
 # uses as well:
 #   - F1 menu: xbased and xbased Uninstall
-#   - the xbased and xbased-update commands (BUA's symlink_manager links
-#     add-ons' bin/ the same way, so the two agree)
 #   - the emulator for Batocera's launcher, in Python's per-user folder:
 #     batocera-launch's entry point (44+) or BUA's configgen hook (42/43)
 #   - xbased in EmulationStation's Original Xbox system, with its options
@@ -23,8 +21,6 @@ has_configgen() { python3 -I -c 'import configgen' >/dev/null 2>&1; }        # B
 links() {
     echo "$ADDON/extra/xbased.desktop|/usr/share/applications/xbased.desktop"
     echo "$ADDON/extra/xbased-uninstall.desktop|/usr/share/applications/xbased-uninstall.desktop"
-    echo "$ADDON/bin/xbased|/usr/bin/xbased"
-    echo "$ADDON/bin/xbased-update|/usr/bin/xbased-update"
     echo "$ADDON/extra/es_features_xbased.cfg|$FEATURES"
     local site; site=$(user_site)
     if [ -n "$site" ] && has_launch; then
@@ -71,12 +67,15 @@ start() {
         ln -sfn "$src" "$dst"
     done
     stale_python_links | xargs -r rm -f
+    for l in /usr/bin/xbased /usr/bin/xbased-update; do    # from older versions
+        [ -L "$l" ] && case "$(readlink "$l")" in "$ADDON"/*) rm -f "$l" ;; esac
+    done
     ensure_hook
     python3 "$ADDON/scripts/es-config.py" write
     # newest xbased from GitHub, in the background so boot isn't held up
     # (turn off with: touch /userdata/system/add-ons/xbased/no-auto-update)
     if [ "$1" != --no-update ] && [ ! -e "$ADDON/no-auto-update" ]; then
-        ( sleep 30; "$ADDON/bin/xbased-update" >/dev/null 2>&1 ) </dev/null >/dev/null 2>&1 &
+        ( sleep 30; "$ADDON/scripts/update.sh" >/dev/null 2>&1 ) </dev/null >/dev/null 2>&1 &
     fi
 }
 

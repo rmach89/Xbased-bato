@@ -31,9 +31,9 @@ BUA_HISTORY=/userdata/system/add-ons/bua_history.json
 FILES="
 service
 xbased_uninstall.sh
-bin/xbased
-bin/xbased-update
+launcher
 scripts/es-config.py
+scripts/update.sh
 scripts/make-uninstall-icon.py
 scripts/uninstall-gui.sh
 scripts/usercustomize.py
@@ -77,9 +77,10 @@ pkill -x xbased 2>/dev/null
 [ -f "$SERVICE" ] && bash "$SERVICE" stop >/dev/null 2>&1    # the old version's links
 mkdir -p "$ADDON" "$ROMS" "$DATA" /userdata/system/services
 # files from an earlier layout of this add-on
-rm -rf "$ADDON/python" "$ADDON/share" "$ADDON/VERSION.addon" \
-       "$ADDON/bin/xbased-launch" "$ADDON/bin/xbased-es-config" "$ADDON/bin/xbased-uninstall" \
-       "$ADDON/bin/xbased-uninstall-gui" "$ADDON/bin/xbased-make-uninstall-icon" "$ADDON/service"
+rm -rf "$ADDON/python" "$ADDON/share" "$ADDON/bin" "$ADDON/service"
+for l in /usr/bin/xbased /usr/bin/xbased-update; do
+    [ -L "$l" ] && case "$(readlink "$l")" in "$ADDON"/*) rm -f "$l" ;; esac
+done
 rm -f /usr/lib/python3*/site-packages/batocera_launch_xbased* /usr/lib/python3*/site-packages/configgen/generators/xbased
 
 # Beside this script (a copy of the repository), or from GitHub
@@ -100,12 +101,12 @@ for f in $FILES; do
 done
 cp -rf "$STAGE/." "$ADDON/"
 mv -f "$ADDON/service" "$SERVICE"
-chmod +x "$SERVICE" "$ADDON/xbased_uninstall.sh" "$ADDON"/bin/* "$ADDON"/scripts/*
+chmod +x "$SERVICE" "$ADDON/xbased_uninstall.sh" "$ADDON/launcher" "$ADDON"/scripts/*
 find "$ADDON" -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null
 
 # ------------------------------------------------------------------- xbased
 say "Getting the newest xbased release from GitHub"
-"$ADDON/bin/xbased-update" || fail "Couldn't download xbased (see /userdata/system/logs/xbased-update.log)."
+"$ADDON/scripts/update.sh" || fail "Couldn't download xbased (see /userdata/system/logs/xbased-update.log)."
 xbased_version=$(cat "$ADDON/VERSION" 2>/dev/null)
 
 say "Pointing xbased's game library at $ROMS"
@@ -152,7 +153,8 @@ Installation complete: $APPNAME ${xbased_version}
             (.iso .xiso .chd .squashfs; CHD is xbased only)
  Default  : batocera-settings-set xbox.emulator xbased
             batocera-settings-set xbox.core xbased
- Updates  : newest xbased checked at every boot; now: xbased-update
+ Updates  : newest xbased checked at every boot; now:
+            bash $ADDON/scripts/update.sh
  Data     : $DATA (settings, saves, states)
  Exit game: Hotkey + Start
 =========================================

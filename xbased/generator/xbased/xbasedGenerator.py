@@ -12,7 +12,7 @@ from ... import Command
 from ...controller import generate_sdl_game_controller_config
 from ..Generator import Generator
 
-LAUNCHER = Path('/userdata/system/add-ons/xbased/bin/xbased')
+LAUNCHER = Path('/userdata/system/add-ons/xbased/launcher')
 IMAGES = ('.iso', '.xiso', '.chd')
 
 

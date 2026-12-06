@@ -12,7 +12,7 @@ from typing import Final
 from batocera_common.dataclasses import cached_dataclass, cached_property
 from batocera_launch import Command, Emulator, HotkeysContext
 
-_LAUNCHER: Final = Path('/userdata/system/add-ons/xbased/bin/xbased')
+_LAUNCHER: Final = Path('/userdata/system/add-ons/xbased/launcher')
 _IMAGES: Final = ('.iso', '.xiso', '.chd')
 
 

@@ -43,7 +43,7 @@ From a copy of this repository on the Batocera machine, run `bash install.sh` in
 
 ## Updates
 
-- `xbased-update` gets the newest xbased now. Add `--force` to download it again.
+- `bash /userdata/system/add-ons/xbased/scripts/update.sh` gets the newest xbased now. Add `--force` to download it again.
 - Turn off the boot check with `touch /userdata/system/add-ons/xbased/no-auto-update`.
 - Log: `/userdata/system/logs/xbased-update.log`
 
@@ -64,16 +64,25 @@ From F1 or a terminal it asks first; run from a script, it doesn't. Your games a
 | `install.sh`, `uninstall.sh` | One-line install and uninstall. They run the scripts in `xbased/` |
 | `xbased/xbased.sh` | The installer: add-on files, newest xbased release, service |
 | `xbased/xbased_uninstall.sh` | The uninstaller. `--ask` asks first, `--purge` deletes saves too |
-| `xbased/service` | Boot service: symlinks for F1, commands, emulator and ES options, the Xbox system entry, and the update check |
-| `xbased/bin/xbased` | Starts xbased (F1, ES and the `xbased` command). Points its library at `/userdata/roms/xbox` |
-| `xbased/bin/xbased-update` | Downloads the newest xbased release from GitHub |
+| `xbased/service` | Boot service: symlinks for F1, emulator and ES options, the Xbox system entry, and the update check |
+| `xbased/launcher` | Starts xbased (F1 and ES). It sits next to the AppImage in the add-on folder and points xbased's library at `/userdata/roms/xbox` |
+| `xbased/scripts/update.sh` | Downloads the newest xbased release from GitHub |
 | `xbased/launch/` | xbased emulator for `batocera-launch` (Batocera 44+), registered through an entry point |
 | `xbased/generator/xbased/` | xbased generator for configgen (Batocera 42/43), found through BUA's Python hook |
-| `xbased/scripts/` | ES Xbox entry, uninstaller icon, F1 uninstaller terminal, fallback Python hook |
+| `xbased/scripts/` | Updater, ES Xbox entry, uninstaller icon, F1 uninstaller terminal, fallback Python hook |
 | `xbased/extra/` | F1 menu entries, ES options (`es_features_xbased.cfg`) and the trashcan badge |
 | `bua/` | How this version differs from BUA's, and xbased's entry in BUA's app list |
 
-On the Batocera machine, the add-on lives in `/userdata/system/add-ons/xbased` and the service in `/userdata/system/services/xbased`.
+On the Batocera machine:
+
+| What | Where |
+|---|---|
+| xbased (`xbased.AppImage`) and its `launcher` | `/userdata/system/add-ons/xbased/`, side by side in the root of the add-on folder |
+| The rest of the add-on (`scripts/`, `launch/`, `generator/`, `extra/`) | Also under `/userdata/system/add-ons/xbased/` |
+| The service | `/userdata/system/services/xbased` |
+| Settings, saves and states | `/userdata/system/configs/xbased/` |
+
+Nothing goes in `/usr/bin` or any other `bin/` folder.
 
 ## License
 

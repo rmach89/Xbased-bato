@@ -2,8 +2,8 @@
 # Gets the newest xbased release from GitHub (crazyriddler/xbased) if the
 # installed AppImage isn't already it. Run by the installer and, in the
 # background, by the xbased service at every boot.
-#   xbased-update          check and update
-#   xbased-update --force  download the newest even if it's installed
+#   update.sh          check and update
+#   update.sh --force  download the newest even if it's installed
 ADDON=/userdata/system/add-ons/xbased
 REPO=crazyriddler/xbased
 APP="$ADDON/xbased.AppImage"

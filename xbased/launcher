@@ -1,7 +1,8 @@
 #!/bin/bash
-# xbased launcher for Batocera (the F1 menu, EmulationStation and the "xbased" command).
-#   xbased                            -> the xbased dashboard
-#   xbased <game> [key=value]         -> start a game straight away
+# xbased launcher for Batocera, next to the AppImage in the add-on folder
+# (the F1 menu and EmulationStation start xbased through it).
+#   launcher                            -> the xbased dashboard
+#   launcher <game> [key=value]       -> start a game straight away
 ADDON=/userdata/system/add-ons/xbased
 APPIMAGE_FILE="$ADDON/xbased.AppImage"
 ROMS=/userdata/roms/xbox

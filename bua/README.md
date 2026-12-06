@@ -10,9 +10,9 @@ BUA only accepts add-ons whose files and links are in its own repository, so the
 |---|---|---|
 | Install | `install.sh` over SSH | BUA menu, Game Utilities > xbased |
 | Files and links | This repository | BUA's repository (`xbased/`) |
-| How xbased starts | `bin/xbased` in the add-on folder, also linked as the `xbased` command | `launcher` in the root of `add-ons/xbased`, next to the AppImage |
+| How xbased starts | Through `launcher` in the root of `add-ons/xbased`, next to the AppImage | The same |
 | Kept working at boot | The `xbased` Batocera service, with symlinks | BUA's way: F1 entries restored through `custom.sh` (run by BUA's `custom_service_handler`), emulator files written into Python's per-user folder |
-| xbased updates | Newest release checked at every boot, or `xbased-update` | BUA's Updater, and xbased's own built-in updater |
+| xbased updates | Newest release checked at every boot, or `scripts/update.sh` in the add-on folder | BUA's Updater, and xbased's own built-in updater |
 | After a Batocera update moves to a new Python | The service relinks the emulator by itself | BUA Doctor finds it and reinstalls xbased |
 
 Both versions give you:
