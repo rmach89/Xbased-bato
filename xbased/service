@@ -1,0 +1,116 @@
+#!/bin/bash
+# Batocera service for the xbased add-on (/userdata/system/services/xbased).
+# Batocera rebuilds /usr at every boot and can move to a new Python with an
+# update, so at every boot this puts xbased back with symlinks (no
+# batocera-save-overlay), in the places Batocera Unofficial Add-ons (BUA)
+# uses as well:
+#   - F1 menu: xbased and xbased Uninstall
+#   - the xbased and xbased-update commands (BUA's symlink_manager links
+#     add-ons' bin/ the same way, so the two agree)
+#   - the emulator for Batocera's launcher, in Python's per-user folder:
+#     batocera-launch's entry point (44+) or BUA's configgen hook (42/43)
+#   - xbased in EmulationStation's Original Xbox system, with its options
+# then checks GitHub for a newer xbased in the background.
+ADDON=/userdata/system/add-ons/xbased
+ES_DIR=/userdata/system/configs/emulationstation
+FEATURES="$ES_DIR/es_features_xbased.cfg"
+BUA_HOOK=https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app/usercustomize.py
+
+user_site() { HOME=/userdata/system python3 -c 'import site; print(site.getusersitepackages())' 2>/dev/null; }
+has_launch() { python3 -I -c 'import batocera_launch' >/dev/null 2>&1; }      # Batocera 44+
+has_configgen() { python3 -I -c 'import configgen' >/dev/null 2>&1; }        # Batocera 42/43
+
+links() {
+    echo "$ADDON/extra/xbased.desktop|/usr/share/applications/xbased.desktop"
+    echo "$ADDON/extra/xbased-uninstall.desktop|/usr/share/applications/xbased-uninstall.desktop"
+    echo "$ADDON/bin/xbased|/usr/bin/xbased"
+    echo "$ADDON/bin/xbased-update|/usr/bin/xbased-update"
+    echo "$ADDON/extra/es_features_xbased.cfg|$FEATURES"
+    local site; site=$(user_site)
+    if [ -n "$site" ] && has_launch; then
+        echo "$ADDON/launch/batocera_launch_xbased|$site/batocera_launch_xbased"
+        echo "$ADDON/launch/batocera_launch_xbased-1.0.dist-info|$site/batocera_launch_xbased-1.0.dist-info"
+    fi
+}
+
+# Our Python links that aren't wanted now: under an older Python (from
+# before a Batocera update), or batocera-launch's on a Batocera without it
+stale_python_links() {
+    local d wanted
+    wanted=$(links | cut -d'|' -f2)
+    for d in /userdata/system/.local/lib/python3*/site-packages/batocera_launch_xbased \
+             /userdata/system/.local/lib/python3*/site-packages/batocera_launch_xbased-*.dist-info; do
+        [ -L "$d" ] || continue
+        case "$(readlink "$d")" in "$ADDON"/*) ;; *) continue ;; esac
+        grep -qxF "$d" <<<"$wanted" || echo "$d"
+    done
+}
+
+ensure_hook() {    # Batocera 42/43: configgen finds add-on generators through BUA's hook
+    has_configgen && ! has_launch || return 0
+    local site hook
+    site=$(user_site); [ -n "$site" ] || return 0
+    hook="$site/usercustomize.py"
+    grep -q 'add-ons' "$hook" 2>/dev/null && return 0
+    mkdir -p "$site"
+    if [ -s "$hook" ]; then
+        # someone else's hook: add ours after it
+        printf '\n' >> "$hook"; cat "$ADDON/scripts/usercustomize.py" >> "$hook"
+    elif ! curl -fsSL --connect-timeout 10 -o "$hook.tmp" "$BUA_HOOK" || ! grep -q 'add-ons' "$hook.tmp"; then
+        rm -f "$hook.tmp"; cp -f "$ADDON/scripts/usercustomize.py" "$hook"
+    else
+        mv -f "$hook.tmp" "$hook"
+    fi
+}
+
+start() {
+    mkdir -p "$ES_DIR"
+    links | while IFS='|' read -r src dst; do
+        mkdir -p "$(dirname "$dst")"
+        [ -L "$dst" ] || [ ! -e "$dst" ] || rm -rf "$dst"     # a plain file/folder in the way
+        ln -sfn "$src" "$dst"
+    done
+    stale_python_links | xargs -r rm -f
+    ensure_hook
+    python3 "$ADDON/scripts/es-config.py" write
+    # newest xbased from GitHub, in the background so boot isn't held up
+    # (turn off with: touch /userdata/system/add-ons/xbased/no-auto-update)
+    if [ "$1" != --no-update ] && [ ! -e "$ADDON/no-auto-update" ]; then
+        ( sleep 30; "$ADDON/bin/xbased-update" >/dev/null 2>&1 ) </dev/null >/dev/null 2>&1 &
+    fi
+}
+
+stop() {
+    links | while IFS='|' read -r src dst; do
+        [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ] && rm -f "$dst"
+    done
+    local d
+    for d in /userdata/system/.local/lib/python3*/site-packages/batocera_launch_xbased*; do
+        [ -L "$d" ] && case "$(readlink "$d")" in "$ADDON"/*) rm -f "$d" ;; esac
+    done
+}
+
+status() {
+    local ok=0
+    while IFS='|' read -r src dst; do
+        if [ "$(readlink "$dst")" = "$src" ]; then
+            echo "linked   $dst"
+        else
+            echo "MISSING  $dst"; ok=1
+        fi
+    done < <(links)
+    if has_configgen && ! has_launch; then
+        grep -q 'add-ons' "$(user_site)/usercustomize.py" 2>/dev/null \
+            && echo "hook     $(user_site)/usercustomize.py" \
+            || { echo "MISSING  $(user_site)/usercustomize.py"; ok=1; }
+    fi
+    return $ok
+}
+
+case "$1" in
+    start) start "$2" ;;
+    stop) stop ;;
+    restart) stop; start "$2" ;;
+    status) status ;;
+    *) echo "Usage: $0 {start|stop|restart|status}"; exit 1 ;;
+esac

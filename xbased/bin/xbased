@@ -1,7 +1,7 @@
 #!/bin/bash
-# xbased launcher for Batocera (used by the F1 menu and by EmulationStation).
-#   xbased-launch                     -> the xbased dashboard
-#   xbased-launch <game> [key=value]  -> start a game straight away
+# xbased launcher for Batocera (the F1 menu, EmulationStation and the "xbased" command).
+#   xbased                            -> the xbased dashboard
+#   xbased <game> [key=value]         -> start a game straight away
 ADDON=/userdata/system/add-ons/xbased
 APPIMAGE_FILE="$ADDON/xbased.AppImage"
 ROMS=/userdata/roms/xbox
@@ -32,8 +32,17 @@ rc=$?
 # xbased can hand a game over to a new process (loading a state, a title
 # relaunching itself). Stay alive until every xbased process has gone so
 # EmulationStation doesn't come back while a game is still running.
+game_running() {
+    local p
+    for p in $(pgrep -x xbased 2>/dev/null); do
+        case "$(readlink "/proc/$p/exe" 2>/dev/null)" in
+            */usr/bin/xbased) return 0 ;;    # the program inside the AppImage, not this script
+        esac
+    done
+    return 1
+}
 sleep 1
-while pgrep -x xbased >/dev/null 2>&1; do
+while game_running; do
     sleep 1
 done
 exit $rc

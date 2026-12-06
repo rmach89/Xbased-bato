@@ -1,0 +1,10 @@
+{
+  "name": "xbased",
+  "description": "xbased Original Xbox emulator - selectable alongside xemu in EmulationStation, plays CHD too.",
+  "categories": [
+    "Game Utilities"
+  ],
+  "install": "curl -L https://github.com/rmach89/Xbased-bato/raw/main/xbased/xbased.sh | bash",
+  "uninstall": "curl -Ls https://github.com/rmach89/Xbased-bato/raw/main/xbased/xbased_uninstall.sh | bash",
+  "logo": "https://raw.githubusercontent.com/crazyriddler/xbased/main/native/app/win/icon256.png"
+}

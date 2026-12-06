@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=xbased Uninstall
+Comment=Remove the xbased add-on (your saves are kept unless you choose)
+Exec=/userdata/system/add-ons/xbased/scripts/uninstall-gui.sh
+Icon=/userdata/system/add-ons/xbased/extra/xbased-uninstall.png
+Terminal=false
+Categories=Game;batocera.linux;

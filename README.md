@@ -7,6 +7,7 @@ Installs [xbased](https://github.com/crazyriddler/xbased), the original Xbox emu
 - **Always the newest xbased:** the installer downloads the latest release, and each boot checks for a newer one in the background.
 - **No `batocera-save-overlay`:** a Batocera service puts everything back with symlinks at every boot.
 - **Batocera versions:** 44 (`batocera-launch`) and 42/43 (configgen).
+- **Batocera Unofficial Add-ons (BUA):** built as a BUA add-on. It can be installed from the BUA menu once its entry is in BUA's app list (see [`bua/`](bua/README.md)), works with BUA Doctor, and shares EmulationStation's files with other BUA add-ons.
 
 ## Install
 
@@ -16,7 +17,9 @@ Connect to Batocera with SSH (user `root`, password `linux` by default) and run:
 curl -L https://raw.githubusercontent.com/rmach89/Xbased-bato/main/install.sh | bash
 ```
 
-Then restart EmulationStation (Main menu > Quit > Restart EmulationStation).
+EmulationStation restarts by itself at the end so the new emulator shows up.
+
+With BUA, choose **Game Utilities > xbased** in the BUA menu instead.
 
 From a copy of this repository on the Batocera machine, run `bash install.sh` instead. It uses the files next to it rather than downloading them. Running the installer again repairs or updates the install and keeps your settings.
 
@@ -28,8 +31,9 @@ From a copy of this repository on the Batocera machine, run `bash install.sh` in
   batocera-settings-set xbox.core xbased
   ```
 - Supported games: `.iso`, `.xiso`, `.chd` and `.squashfs` in `/userdata/roms/xbox`. Only xbased plays CHD; xemu doesn't.
+- When xbased is the chosen emulator, its options appear in the same Advanced options menu: internal resolution, aspect ratio, upscaling (bilinear or FSR), FXAA, downsampling, shader compilation, frame rate unlock and limit, online mode, console language and network.
 - Exit a game with **Hotkey + Start**. Hotkeys for menu, pause, save state and load state are mapped to xbased's own keys.
-- Any xbased option can go in `batocera.conf` as `xbased_<option>`, for the system or for one game:
+- Any xbased option, including ones not in the menu, can go in `batocera.conf` as `xbased_<option>`, for the system or for one game:
   ```
   xbox.xbased_scale=2
   xbox["Halo.iso"].xbased_crt=2
@@ -51,23 +55,23 @@ Use **F1 > xbased Uninstall**, or over SSH:
 curl -L https://raw.githubusercontent.com/rmach89/Xbased-bato/main/uninstall.sh | bash
 ```
 
-It asks first. Your games aren't touched. Settings and saves are kept unless you choose to delete them: `-y` skips the questions and `--purge` also deletes the settings and saves.
+Or uninstall it from the BUA menu. From F1 or a terminal it asks first; from BUA it doesn't. Your games aren't touched, and settings and saves are kept unless you choose to delete them: `-y` skips the questions and `--purge` also deletes the settings and saves.
 
 ## What's in this repository
 
 | Path | What it does |
 |---|---|
-| `install.sh` | Installer: add-on files, newest xbased release, service |
-| `uninstall.sh` | Runs the installed uninstaller (also works through `curl \| bash`) |
-| `addon/service` | Boot service: symlinks, ES entry and the background update check |
-| `addon/bin/xbased-launch` | Starts xbased (F1, ES and `/usr/bin/xbased`). Points its library at `/userdata/roms/xbox` |
-| `addon/bin/xbased-update` | Downloads the newest xbased release from GitHub |
-| `addon/bin/xbased-es-config` | Writes `es_systems_xbox.cfg` from Batocera's own Xbox entry, with xbased added |
-| `addon/bin/xbased-make-uninstall-icon` | Puts the trashcan badge on the AppImage's icon |
-| `addon/bin/xbased-uninstall`, `-gui` | The uninstaller, and the terminal it opens from F1 |
-| `addon/python/v44/` | xbased emulator for `batocera-launch` (Batocera 44+), registered through an entry point |
-| `addon/python/legacy/xbased/` | xbased generator for configgen (Batocera 42/43) |
-| `addon/share/` | F1 menu entries and the trashcan badge |
+| `install.sh`, `uninstall.sh` | One-line install and uninstall. They run the scripts in `xbased/` |
+| `xbased/xbased.sh` | The installer (what BUA runs): add-on files, newest xbased release, service |
+| `xbased/xbased_uninstall.sh` | The uninstaller (what BUA runs). `--ask` asks first, `--purge` deletes saves too |
+| `xbased/service` | Boot service: symlinks for F1, commands, emulator and ES options, the Xbox system entry, and the update check |
+| `xbased/bin/xbased` | Starts xbased (F1, ES and the `xbased` command). Points its library at `/userdata/roms/xbox` |
+| `xbased/bin/xbased-update` | Downloads the newest xbased release from GitHub |
+| `xbased/launch/` | xbased emulator for `batocera-launch` (Batocera 44+), registered through an entry point |
+| `xbased/generator/xbased/` | xbased generator for configgen (Batocera 42/43), found through BUA's Python hook |
+| `xbased/scripts/` | ES Xbox entry, uninstaller icon, F1 uninstaller terminal, fallback Python hook |
+| `xbased/extra/` | F1 menu entries, ES options (`es_features_xbased.cfg`) and the trashcan badge |
+| `bua/` | xbased's entry for BUA's app list, and how to send it to BUA |
 
 On the Batocera machine, the add-on lives in `/userdata/system/add-ons/xbased` and the service in `/userdata/system/services/xbased`.
 

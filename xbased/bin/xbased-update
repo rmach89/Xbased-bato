@@ -46,25 +46,25 @@ asset_url() {   # $1 = tag
 refresh_icon() {   # the F1 icon, from inside the AppImage
     local X; X=$(mktemp -d)
     ( cd "$X" && "$APP" --appimage-extract 'usr/share/icons/hicolor/256x256/apps/xbased.png' >/dev/null 2>&1 \
-        && cp -f squashfs-root/usr/share/icons/hicolor/256x256/apps/xbased.png "$ADDON/share/xbased.png" )
-    [ -s "$ADDON/share/xbased.png" ] || \
-        curl -fsL -o "$ADDON/share/xbased.png" "https://raw.githubusercontent.com/$REPO/${TAG:-main}/native/app/win/icon256.png"
+        && cp -f squashfs-root/usr/share/icons/hicolor/256x256/apps/xbased.png "$ADDON/extra/xbased.png" )
+    [ -s "$ADDON/extra/xbased.png" ] || \
+        curl -fsL -o "$ADDON/extra/xbased.png" "https://raw.githubusercontent.com/$REPO/${TAG:-main}/native/app/win/icon256.png"
     rm -rf "$X"
-    python3 "$ADDON/bin/xbased-make-uninstall-icon"
+    python3 "$ADDON/scripts/make-uninstall-icon.py"
 }
 
 TAG=$(latest_tag)
 if [ -z "$TAG" ]; then
     log "Couldn't reach GitHub to check for a new xbased (offline?)."
-    [ -x "$APP" ] && [ ! -s "$ADDON/share/xbased.png" ] && refresh_icon
+    [ -x "$APP" ] && [ ! -s "$ADDON/extra/xbased.png" ] && refresh_icon
     [ -x "$APP" ] && exit 0 || exit 1
 fi
 VER=${TAG#v}
 HAVE=$(cat "$ADDON/VERSION" 2>/dev/null)
 
 if [ $FORCE = 0 ] && [ -x "$APP" ] && [ "$HAVE" = "$VER" ]; then
-    [ -s "$ADDON/share/xbased.png" ] || refresh_icon
-    [ -s "$ADDON/share/xbased-uninstall.png" ] || python3 "$ADDON/bin/xbased-make-uninstall-icon"
+    [ -s "$ADDON/extra/xbased.png" ] || refresh_icon
+    [ -s "$ADDON/extra/xbased-uninstall.png" ] || python3 "$ADDON/scripts/make-uninstall-icon.py"
     log "xbased $VER is the newest; nothing to do."
     exit 0
 fi

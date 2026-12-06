@@ -5,7 +5,7 @@ ships; without it the plain trashcan is used instead."""
 import shutil
 import sys
 
-SHARE = '/userdata/system/add-ons/xbased/share'
+SHARE = "/userdata/system/add-ons/xbased/extra"
 APP_ICON = f'{SHARE}/xbased.png'
 BADGE = f'{SHARE}/trash-badge.png'
 OUT = f'{SHARE}/xbased-uninstall.png'
