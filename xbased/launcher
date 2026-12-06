@@ -25,6 +25,10 @@ if [ ! -e /dev/fuse ] || ! { command -v fusermount >/dev/null || command -v fuse
 fi
 
 export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
+# Controllers as EmulationStation and Batocera's own SDL emulators see them
+# (DuckStation, Cemu...): SDL's own Xbox/PlayStation drivers off. With them, a
+# Bluetooth Xbox controller was taken by SDL's Xbox driver and then missing.
+export SDL_JOYSTICK_HIDAPI=0
 cd "$DATA" || exit 1
 
 "$APPIMAGE_FILE" "$@"

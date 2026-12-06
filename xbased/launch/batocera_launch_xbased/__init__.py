@@ -58,5 +58,5 @@ class Xbased(Emulator):
     async def configure(self) -> Command:
         return Command(
             [_LAUNCHER, game_path(Path(self.rom)), *options(self.config)],
-            env={'XBASED_FROM_ES': '1'},
+            env={'XBASED_FROM_ES': '1', 'SDL_JOYSTICK_HIDAPI': '0'},
         )

@@ -43,6 +43,7 @@ class XbasedGenerator(Generator):
         environment = {
             'SDL_GAMECONTROLLERCONFIG': generate_sdl_game_controller_config(playersControllers),
             'XBASED_FROM_ES': '1',
+            'SDL_JOYSTICK_HIDAPI': '0',
         }
         return Command.Command(array=command, env=environment)
 
