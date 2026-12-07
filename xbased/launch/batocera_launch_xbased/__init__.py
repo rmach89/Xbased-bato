@@ -15,6 +15,17 @@ from batocera_launch import Command, Emulator, HotkeysContext
 _LAUNCHER: Final = Path('/userdata/system/add-ons/xbased/launcher')
 _IMAGES: Final = ('.iso', '.xiso', '.chd')
 
+# Started by EmulationStation:
+# - frame=0: the game in its own window (as xemu's is), which gets the focus,
+#   so the keyboard hotkeys reach it; inside xbased's frame window it didn't
+# - mutebg=0: the game's sound on even when its window isn't in front
+#   (xbased mutes a game in the background, and only its menu sound was heard)
+# Hotkey + Start: SIGTERM, which xbased takes as a quit, and a kill if it's
+# still running after 5 seconds. Alt+F4 only reached xbased with the focus.
+_ES_OPTIONS = ['fullscreen=1', 'frame=0', 'mutebg=0']
+_EXIT = ('pkill -TERM -x xbased; for i in 1 2 3 4 5; do pgrep -x xbased >/dev/null || exit 0; sleep 1; done; '
+         'pkill -KILL -x xbased')
+
 
 def game_path(rom: Path) -> Path:
     """A disc image, or a folder with default.xbe (squashfs games are folders)."""
@@ -28,7 +39,7 @@ def game_path(rom: Path) -> Path:
 
 def options(config) -> list[str]:
     """fullscreen, plus any batocera.conf key xbased_<option> passed as <option>=<value>."""
-    opts = ['fullscreen=1']
+    opts = list(_ES_OPTIONS)
     for key in sorted(config):
         if isinstance(key, str) and key.startswith('xbased_') and len(key) > 7:
             value = str(config.get(key) or '').strip()
@@ -55,7 +66,7 @@ class Xbased(Emulator):
         return {
             'name': 'xbased',
             'keys': {
-                'exit': ['KEY_LEFTALT', 'KEY_F4'],
+                'exit': _EXIT,
                 'menu': 'KEY_F1',
                 'pause': 'KEY_F2',
                 'save_state': 'KEY_F5',
