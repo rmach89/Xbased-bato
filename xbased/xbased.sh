@@ -73,7 +73,7 @@ fi
 
 # ------------------------------------------------------------- add-on files
 say "Installing the add-on to $ADDON"
-pkill -x xbased 2>/dev/null
+pkill -f '/usr/bin/xbased( |$)' 2>/dev/null
 [ -f "$SERVICE" ] && bash "$SERVICE" stop >/dev/null 2>&1    # the old version's links
 mkdir -p "$ADDON" "$ROMS" "$DATA" /userdata/system/services
 # files from an earlier layout of this add-on

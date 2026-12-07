@@ -23,8 +23,11 @@ IMAGES = ('.iso', '.xiso', '.chd')
 # Hotkey + Start: SIGTERM, which xbased takes as a quit, and a kill if it's
 # still running after 5 seconds. Alt+F4 only reached xbased with the focus.
 _ES_OPTIONS = ['fullscreen=1', 'frame=0', 'mutebg=0']
-_EXIT = ('pkill -TERM -x xbased; for i in 1 2 3 4 5; do pgrep -x xbased >/dev/null || exit 0; sleep 1; done; '
-         'pkill -KILL -x xbased')
+# xbased names its process "window" while a game runs, so it's found by the
+# program's path inside the AppImage, which stays the same.
+_GAME = "'/usr/bin/xbased( |$)'"
+_EXIT = (f'pkill -TERM -f {_GAME}; for i in 1 2 3 4 5; do pgrep -f {_GAME} >/dev/null || exit 0; sleep 1; done; '
+         f'pkill -KILL -f {_GAME}')
 
 
 def game_path(rom: Path) -> Path:

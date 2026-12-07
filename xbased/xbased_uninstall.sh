@@ -38,7 +38,7 @@ echo "========================================="
 echo "Uninstalling: $APPNAME"
 echo "========================================="
 
-pkill -x xbased 2>/dev/null
+pkill -f '/usr/bin/xbased( |$)' 2>/dev/null
 
 # The service's symlinks (F1 menu, commands, emulator, ES options), then the service
 if [ -f "$SERVICE" ]; then
