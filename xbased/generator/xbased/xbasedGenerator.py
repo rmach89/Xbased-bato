@@ -36,6 +36,15 @@ def options(config) -> list[str]:
     return opts
 
 
+def game_ratio(get) -> float:
+    """The picture's shape, for Batocera's bezels: 16:9 when it's set to 16:9 or
+    stretched, or left to the game with the console set to widescreen."""
+    aspect = get('xbased_aspect') or 'auto'
+    if aspect in ('16:9', 'stretch') or (aspect == 'auto' and get('xbased_widescreen') == '1'):
+        return 16 / 9
+    return 4 / 3
+
+
 class XbasedGenerator(Generator):
 
     def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
@@ -46,6 +55,9 @@ class XbasedGenerator(Generator):
             'SDL_JOYSTICK_HIDAPI': '0',
         }
         return Command.Command(array=command, env=environment)
+
+    def getInGameRatio(self, config, gameResolution, rom):
+        return game_ratio(config.get)
 
     def getHotkeysContext(self):
         return {

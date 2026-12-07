@@ -37,6 +37,15 @@ def options(config) -> list[str]:
     return opts
 
 
+def game_ratio(get) -> float:
+    """The picture's shape, for Batocera's bezels: 16:9 when it's set to 16:9 or
+    stretched, or left to the game with the console set to widescreen."""
+    aspect = get('xbased_aspect') or 'auto'
+    if aspect in ('16:9', 'stretch') or (aspect == 'auto' and get('xbased_widescreen') == '1'):
+        return 16 / 9
+    return 4 / 3
+
+
 @cached_dataclass
 class Xbased(Emulator):
     needs_sdl_game_controller_config = True
@@ -54,6 +63,10 @@ class Xbased(Emulator):
                 'fastforward': 'KEY_TAB',
             },
         }
+
+    @cached_property
+    def in_game_ratio(self) -> float:
+        return game_ratio(lambda key: self.config.get_str(key))
 
     async def configure(self) -> Command:
         return Command(
