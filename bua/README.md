@@ -1,6 +1,6 @@
 # xbased in Batocera Unofficial Add-ons (BUA)
 
-BUA has its own version of xbased, kept in BUA's repository in an `xbased/` folder. The pull request adding it is open from the `add-xbased` branch of [rmach89/batocera-unofficial-addons](https://github.com/rmach89/batocera-unofficial-addons/tree/add-xbased). Once it's merged, install xbased from the BUA menu under **Game Utilities > xbased**.
+BUA has its own version of xbased, kept in BUA's repository in an `xbased/` folder. It was merged into BUA on Dec 6, 2026 (#276); install it from the BUA menu under **Game Utilities > xbased**.
 
 BUA only accepts add-ons whose files and links are in its own repository, so the BUA version is a separate copy of this add-on, following BUA's conventions. The emulator itself is the same, and so is where your settings and saves live.
 
@@ -23,14 +23,10 @@ Both versions give you:
 
 ## Use one or the other
 
-Both versions install to `/userdata/system/add-ons/xbased`, so install only one. To switch from this standalone version to the BUA version, uninstall this one first. Your settings and saves are kept:
-
-```bash
-curl -L https://raw.githubusercontent.com/rmach89/Xbased-bato/main/uninstall.sh | bash
-```
-
-Otherwise this version's service keeps putting its own links back at every boot.
+Both versions install to `/userdata/system/add-ons/xbased`, so only one is installed at a time. Each installer removes the other version first, so switching is just installing the one you want. Your settings and saves, and your choice of xbased as the emulator, are kept:
+- **To the BUA version:** install xbased from the BUA menu. It removes this version's service and links first.
+- **Back to this version:** run this repository's install command. It removes the BUA version's boot line from `custom.sh`, its restore script and its Xbox sync script first, and leaves other add-ons' lines in `custom.sh` alone.
 
 ## The BUA entry
 
-[`apps_x86-entry.json`](apps_x86-entry.json) is xbased's entry in BUA's `app/apps_x86.json`, as it is in the pull request. It passes BUA's `check_apps_json.py`, and BUA's version tracker maps it to `crazyriddler/xbased`.
+[`apps_x86-entry.json`](apps_x86-entry.json) is xbased's entry in BUA's `app/apps_x86.json`, as it is in BUA. It passes BUA's `check_apps_json.py`, and BUA's version tracker maps it to `crazyriddler/xbased`.

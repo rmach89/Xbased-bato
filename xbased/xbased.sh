@@ -2,8 +2,9 @@
 # =====================================================================
 #  xbased for Batocera (x86_64): installer
 #  Original Xbox emulator by crazyriddler: github.com/crazyriddler/xbased
-#  Add-on: github.com/rmach89/Xbased-bato, also in Batocera Unofficial
-#  Add-ons (BUA): Game Utilities > xbased
+#  Add-on: github.com/rmach89/Xbased-bato. Batocera Unofficial Add-ons (BUA)
+#  has its own version (Game Utilities > xbased); install one or the other,
+#  each removes the other first.
 #
 #  Sets up:
 #   - F1 menu: xbased, and xbased Uninstall
@@ -83,6 +84,37 @@ for l in /usr/bin/xbased /usr/bin/xbased-update; do
 done
 rm -f /usr/lib/python3*/site-packages/batocera_launch_xbased* /usr/lib/python3*/site-packages/configgen/generators/xbased
 
+# The BUA version (Batocera Unofficial Add-ons) uses the same folder; take
+# its traces out first so the two don't fight: its boot line in custom.sh
+# (removed by writing the file back in place, not sed -i: on Batocera 43+
+# custom.sh is a link to custom_service), its restore script, desktop copy
+# and Xbox sync script. Its F1 entry, Python files and Xbox entry are
+# replaced below. Settings and saves are kept.
+bua_restore="$DATA/restore_desktop_entry.sh"
+if [ -f "$bua_restore" ] || [ -f "$ADDON/es_xbox.py" ]; then
+    say "Removing the BUA version of xbased first (settings and saves are kept)"
+    CUSTOM_SH=/userdata/system/custom.sh
+    if [ -f "$CUSTOM_SH" ] && grep -qF "$bua_restore" "$CUSTOM_SH"; then
+        # grep exits 1 when no line is left, which is fine; 2 is an error
+        grep -vF "$bua_restore" "$CUSTOM_SH" > "$CUSTOM_SH.tmp"
+        [ $? -le 1 ] && cat "$CUSTOM_SH.tmp" > "$CUSTOM_SH"
+        rm -f "$CUSTOM_SH.tmp"
+    fi
+    rm -f "$bua_restore" "$DATA/xbased.desktop" "$ADDON/es_xbox.py" "$ADDON/launcher" "$ADDON/extra/icon.png"
+    rm -rf /userdata/system/.local/lib/python3*/site-packages/batocera_launch_xbased \
+           /userdata/system/.local/lib/python3*/site-packages/batocera_launch_xbased-*.dist-info
+    # and BUA's record of it, so BUA doesn't take this one for its own
+    [ -f "$BUA_HISTORY" ] && python3 - "$BUA_HISTORY" <<'PY' 2>/dev/null
+import json, sys
+path = sys.argv[1]
+with open(path) as f:
+    history = json.load(f)
+if history.pop('xbased', None) is not None:
+    with open(path, 'w') as f:
+        json.dump(history, f, indent=2)
+PY
+fi
+
 # Beside this script (a copy of the repository), or from GitHub
 HERE=""
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
@@ -126,21 +158,6 @@ elif command -v batocera-settings-set >/dev/null; then
 fi
 bash "$SERVICE" start --no-update
 bash "$SERVICE" status || fail "Some parts couldn't be set up (see above)."
-
-# BUA lists it as installed, also when it was installed over SSH
-if [ -f "$BUA_HISTORY" ]; then
-    python3 - "$BUA_HISTORY" <<'PY' 2>/dev/null
-import json, sys, time
-path = sys.argv[1]
-with open(path) as f:
-    history = json.load(f)
-entries = history.setdefault('xbased', [])
-if not any(e.get('success') for e in entries if isinstance(e, dict)):
-    entries.append({'date': time.strftime('%Y-%m-%d %H:%M:%S'), 'success': True})
-    with open(path, 'w') as f:
-        json.dump(history, f, indent=2)
-PY
-fi
 
 cat <<EOF
 

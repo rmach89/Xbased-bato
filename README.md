@@ -7,7 +7,7 @@ Installs [xbased](https://github.com/crazyriddler/xbased), the original Xbox emu
 - **Always the newest xbased:** the installer downloads the latest release, and each boot checks for a newer one in the background.
 - **No `batocera-save-overlay`:** a Batocera service puts everything back with symlinks at every boot.
 - **Batocera versions:** 44 (`batocera-launch`) and 42/43 (configgen).
-- **Batocera Unofficial Add-ons (BUA):** BUA has its own version of xbased, kept in BUA's repository (pull request open). This standalone version shares EmulationStation's files with BUA add-ons and passes BUA Doctor. Install one version or the other, not both: see [`bua/`](bua/README.md).
+- **Batocera Unofficial Add-ons (BUA):** BUA has its own version of xbased, kept in BUA's repository. This standalone version shares EmulationStation's files with BUA add-ons and passes BUA Doctor. Only one is installed at a time, and each installer removes the other first: see [`bua/`](bua/README.md).
 
 ## Install
 
@@ -19,7 +19,7 @@ curl -L https://raw.githubusercontent.com/rmach89/Xbased-bato/main/install.sh | 
 
 EmulationStation restarts by itself at the end so the new emulator shows up.
 
-Once the BUA version is in BUA, you can install it instead from the BUA menu under **Game Utilities > xbased**. See [`bua/`](bua/README.md) for how the two versions differ, and uninstall this one first.
+You can also install BUA's version instead, from the BUA menu under **Game Utilities > xbased**. It removes this version first. See [`bua/`](bua/README.md) for how the two versions differ.
 
 From a copy of this repository on the Batocera machine, run `bash install.sh` instead. It uses the files next to it rather than downloading them. Running the installer again repairs or updates the install and keeps your settings.
 
